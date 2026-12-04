@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SONG4ARES">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>SONG4ARES</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/icon-180.png">
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/ipod.css">
+  <link rel="stylesheet" href="/styles/coverflow.css">
+</head>
+<body>
+  <div class="app-layout">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="/app" class="wordmark">
+          <span class="wordmark-mark" aria-hidden="true"></span>
+          <span>SONG4ARES</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Main Navigation">
+          <button type="button" class="nav-btn active" data-nav="home">HOME</button>
+          <button type="button" class="nav-btn" data-nav="persona">PERSONA</button>
+          <button type="button" class="nav-btn" data-nav="library">LIBRARY</button>
+          <button type="button" class="nav-btn" data-nav="playlists">PLAYLISTS</button>
+          <button type="button" class="nav-btn" data-nav="settings">SETTINGS</button>
+        </nav>
+
+        <div class="topbar-right">
+          <button type="button" id="persona-switcher-btn" class="persona-pill" title="Switch persona">
+            <img id="topbar-persona-avatar" class="persona-pill-avatar hidden" alt="">
+            <span id="topbar-persona-name" class="persona-pill-name">Loading...</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="app-main" class="app-main">
+      <div class="empty-state" style="margin-top: 40px;">
+        <div>Loading SONG4ARES archive...</div>
+      </div>
+    </main>
+
+    <nav class="mobile-nav" aria-label="Mobile Navigation">
+      <button type="button" class="mobile-nav-btn active" data-nav="home" id="mnav-home">HOME</button>
+      <button type="button" class="mobile-nav-btn" data-nav="persona" id="mnav-persona">PERSONA</button>
+      <button type="button" class="mobile-nav-btn" data-nav="library" id="mnav-library">LIBRARY</button>
+      <button type="button" class="mobile-nav-btn" data-nav="playlists" id="mnav-playlists">PLAYLISTS</button>
+      <button type="button" class="mobile-nav-btn" data-nav="settings" id="mnav-settings">SETTINGS</button>
+    </nav>
+  </div>
+
+  <div id="modal-root"></div>
+
+  <script src="/vendor/supabase.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

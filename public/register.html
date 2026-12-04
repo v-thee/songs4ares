@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SONG4ARES">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>Register — SONG4ARES</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/icon-180.png">
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/base.css">
+</head>
+<body>
+  <main class="auth-shell">
+    <header>
+      <a href="/" class="wordmark">
+        <span class="wordmark-mark" aria-hidden="true"></span>
+        <span>SONG4ARES</span>
+      </a>
+    </header>
+
+    <section class="auth-card" aria-labelledby="register-title">
+      <div>
+        <h1 id="register-title">Create account</h1>
+        <p class="auth-sub">Start archiving music and building your Ares personas.</p>
+      </div>
+
+      <div id="auth-alert" class="alert hidden" role="alert"></div>
+
+      <form id="register-form" class="row-list" style="gap: 14px;" novalidate>
+        <div class="field">
+          <label for="reg-display-name">Display Name</label>
+          <input id="reg-display-name" name="displayName" type="text" class="input" autocomplete="name" placeholder="Ares" minlength="2" maxlength="60" required>
+        </div>
+
+        <div class="field">
+          <label for="reg-username">Username</label>
+          <input id="reg-username" name="username" type="text" class="input" autocomplete="username" placeholder="ares.archive" minlength="2" maxlength="32" required>
+          <span id="username-status" class="hint">2–32 characters: letters, numbers, underscores, dots, or hyphens.</span>
+        </div>
+
+        <div class="field">
+          <label for="reg-email">Email</label>
+          <input id="reg-email" name="email" type="email" class="input" autocomplete="email" placeholder="ares@example.com" required>
+        </div>
+
+        <div class="field">
+          <label for="reg-password">Password</label>
+          <div class="password-wrap">
+            <input id="reg-password" name="password" type="password" class="input" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required>
+            <button type="button" id="toggle-reg-password" class="password-toggle" aria-label="Show password" aria-pressed="false"></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="reg-confirm">Confirm Password</label>
+          <div class="password-wrap">
+            <input id="reg-confirm" name="confirmPassword" type="password" class="input" autocomplete="new-password" placeholder="Re-enter password" minlength="8" required>
+            <button type="button" id="toggle-reg-confirm" class="password-toggle" aria-label="Show confirm password" aria-pressed="false"></button>
+          </div>
+        </div>
+
+        <button type="submit" id="register-submit" class="btn btn-primary" style="width: 100%; margin-top: 4px;">REGISTER</button>
+      </form>
+
+      <p class="auth-footer">
+        Already have an account? <a href="/login">Log in</a>
+      </p>
+    </section>
+  </main>
+
+  <script src="/vendor/supabase.js"></script>
+  <script type="module" src="/js/auth-pages.js"></script>
+</body>
+</html>

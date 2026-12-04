@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SONG4ARES">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>Persona — SONG4ARES</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/icon-180.png">
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/ipod.css">
+  <link rel="stylesheet" href="/styles/coverflow.css">
+</head>
+<body>
+  <div class="app-layout">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="/" class="wordmark">
+          <span class="wordmark-mark" aria-hidden="true"></span>
+          <span>SONG4ARES</span>
+        </a>
+        <div class="topbar-right">
+          <a href="/login" class="btn btn-sm">LOG IN</a>
+          <a href="/register" class="btn btn-sm btn-primary">REGISTER</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="public-main" class="app-main">
+      <div class="empty-state" style="margin-top:40px;">
+        <div>Loading persona archive...</div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/vendor/supabase.js"></script>
+  <script type="module" src="/js/public-persona.js"></script>
+</body>
+</html>

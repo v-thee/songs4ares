@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SONG4ARES">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>SONG4ARES</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/icon-180.png">
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/base.css">
+</head>
+<body>
+  <main class="landing-shell">
+    <header>
+      <a href="/" class="wordmark" aria-label="SONG4ARES Home">
+        <span class="wordmark-mark" aria-hidden="true"></span>
+        <span>SONG4ARES</span>
+      </a>
+    </header>
+
+    <section class="landing-main" aria-labelledby="landing-heading">
+      <h1 id="landing-heading" class="landing-title">A personal music archive dedicated to Ares.</h1>
+      <p class="landing-copy">
+        Build distinct music personas, organize collected songs and playlists, browse album artwork through an interactive Cover Flow and iPod-inspired Click Wheel, and preserve captions, favorite quotes, and personal notes.
+      </p>
+      <div class="landing-actions">
+        <a href="/login" class="btn btn-primary">LOG IN</a>
+        <a href="/register" class="btn">REGISTER</a>
+      </div>
+    </section>
+
+    <footer class="landing-footer">
+      SONG4ARES — Digital Music Collection &amp; Persona Archive
+    </footer>
+  </main>
+
+  <script type="module">
+    import { registerServiceWorker } from '/js/supabase-client.js';
+    registerServiceWorker();
+  </script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+/* Cover Flow Album & Playlist Browser */
+.coverflow-section {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F7F7 100%);
+  padding: 20px 16px 22px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.coverflow-stage {
+  position: relative;
+  height: 270px;
+  perspective: 1100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: pan-y;
+  outline: none;
+}
+
+.coverflow-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.coverflow-item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 188px;
+  height: 188px;
+  margin-left: -94px;
+  margin-top: -94px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #FFFFFF;
+  box-shadow: var(--shadow-md);
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease, filter 320ms ease;
+  cursor: pointer;
+  will-change: transform, opacity;
+}
+
+.coverflow-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.coverflow-item.active {
+  box-shadow: 0 22px 44px rgba(17, 17, 17, 0.18);
+  border-color: #111111;
+}
+
+.coverflow-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.coverflow-meta {
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.coverflow-title {
+  font-size: 16px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coverflow-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .coverflow-stage {
+    height: 225px;
+  }
+
+  .coverflow-item {
+    width: 152px;
+    height: 152px;
+    margin-left: -76px;
+    margin-top: -76px;
+  }
+}

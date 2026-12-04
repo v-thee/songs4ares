@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SONG4ARES">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>Log In — SONG4ARES</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/icon-180.png">
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/base.css">
+</head>
+<body>
+  <main class="auth-shell">
+    <header>
+      <a href="/" class="wordmark">
+        <span class="wordmark-mark" aria-hidden="true"></span>
+        <span>SONG4ARES</span>
+      </a>
+    </header>
+
+    <section class="auth-card" aria-labelledby="login-title">
+      <div>
+        <h1 id="login-title">Log in</h1>
+        <p class="auth-sub">Access your personas, collected songs, and playlists.</p>
+      </div>
+
+      <div id="auth-alert" class="alert hidden" role="alert"></div>
+
+      <form id="login-form" class="row-list" style="gap: 14px;" novalidate>
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" name="email" type="email" class="input" autocomplete="email" placeholder="ares@example.com" required>
+        </div>
+
+        <div class="field">
+          <label for="login-password">Password</label>
+          <div class="password-wrap">
+            <input id="login-password" name="password" type="password" class="input" autocomplete="current-password" placeholder="Enter your password" required>
+            <button type="button" id="toggle-login-password" class="password-toggle" aria-label="Show password" aria-pressed="false"></button>
+          </div>
+        </div>
+
+        <button type="submit" id="login-submit" class="btn btn-primary" style="width: 100%; margin-top: 4px;">LOG IN</button>
+      </form>
+
+      <p class="auth-footer">
+        No account yet? <a href="/register">Create a SONG4ARES account</a>
+      </p>
+    </section>
+  </main>
+
+  <script src="/vendor/supabase.js"></script>
+  <script type="module" src="/js/auth-pages.js"></script>
+</body>
+</html>

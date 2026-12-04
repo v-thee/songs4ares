@@ -3,6 +3,7 @@ import { escapeHtml, getSupabase, registerServiceWorker, showToast } from './sup
 import { createDataService } from './data-service.js';
 import { createIpodBrowser } from './ipod.js';
 import { mountCoverFlow } from './coverflow.js';
+import { createFeedController } from './feed.js';
 import {
   openAddSongModal,
   openAddSongsToPlaylistModal,
@@ -36,6 +37,21 @@ const state = {
   librarySort: 'recent', // recent | title | artist
   activePlaylistId: null
 };
+
+let feedController = null;
+
+function ensureFeedController() {
+  if (!feedController) {
+    feedController = createFeedController(state, getActions(), {
+      openPlaylist: (playlistId) => {
+        state.activePlaylistId = playlistId;
+        setActiveTab('playlists');
+      },
+      openPersonaTab: () => setActiveTab('persona')
+    });
+  }
+  return feedController;
+}
 
 function setupMobileNavIcons() {
   const map = {
@@ -156,7 +172,9 @@ function getActions() {
     createPlaylist: async (payload) => {
       const pl = await state.data.createPlaylist(state.user.id, state.activePersona.id, payload);
       await reloadCollection();
-      state.activePlaylistId = pl.id;
+      if (state.activeTab === 'playlists') {
+        state.activePlaylistId = pl.id;
+      }
       renderCurrentView();
       showToast(`Created playlist "${pl.title}"`);
     },
@@ -191,6 +209,7 @@ function getActions() {
 }
 
 async function reloadCollection() {
+  feedController?.invalidate();
   if (!state.activePersona) {
     state.songs = [];
     state.notesMap = new Map();
@@ -272,7 +291,7 @@ function bindSongCardEvents(rootEl) {
 }
 
 // =============================================================================
-// VIEW: HOME
+// VIEW: HOME (CHRONOLOGICAL SOCIAL ACTIVITY FEED)
 // =============================================================================
 function renderHomeView(main) {
   const p = state.activePersona;
@@ -280,183 +299,7 @@ function renderHomeView(main) {
     main.innerHTML = `<div class="empty-state"><div>Create a persona to get started.</div></div>`;
     return;
   }
-
-  const featuredSong = state.songs.find((s) => s.id === p.featured_song_id) || state.songs[0] || null;
-  const recentSongs = state.songs.slice(0, 6);
-  const featuredPlaylists = state.playlists.filter((pl) => pl.is_featured);
-  const playlistsForHome = featuredPlaylists.length ? featuredPlaylists : state.playlists.slice(0, 4);
-  const quotedEntries = state.songs
-    .map((s) => ({ song: s, note: state.notesMap.get(s.id) }))
-    .filter((item) => (item.note?.quote || '').trim().length > 0)
-    .slice(0, 6);
-
-  const shareUrl = `${window.location.origin}/u/${p.username}`;
-
-  main.innerHTML = `
-    <section class="persona-hero">
-      <div class="persona-banner">
-        ${p.banner_url ? `<img src="${escapeHtml(p.banner_url)}" alt="">` : ''}
-      </div>
-      <div class="persona-hero-body">
-        <div class="persona-hero-id">
-          ${
-            p.avatar_url
-              ? `<img src="${escapeHtml(p.avatar_url)}" alt="${escapeHtml(p.display_name)}" class="persona-avatar-lg">`
-              : `<div class="persona-avatar-lg art-placeholder">${iconSvg('user')}</div>`
-          }
-          <div class="persona-meta">
-            <h2>${escapeHtml(p.display_name)}</h2>
-            <div class="persona-handle">@${escapeHtml(p.username)}${p.favorite_artist ? ` · Favorite Artist: ${escapeHtml(p.favorite_artist)}` : ''}</div>
-          </div>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-          <span class="badge">${iconSvg(p.is_public ? 'globe' : 'lock')} ${p.is_public ? 'Public' : 'Private'}</span>
-          ${p.is_public ? `<button type="button" class="btn btn-sm" id="home-copy-share">${iconSvg('share')} Copy Share Link</button>` : ''}
-          <button type="button" class="btn btn-sm btn-primary" id="home-add-song">${iconSvg('plus')} Add Song</button>
-        </div>
-      </div>
-      ${p.bio ? `<div style="padding:0 22px 18px;font-size:14px;color:var(--text-secondary);">${escapeHtml(p.bio)}</div>` : ''}
-    </section>
-
-    <section style="margin-bottom:28px;">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">iPod Archive Navigator</h2>
-          <p class="section-subtitle">Spin or tap the Click Wheel to browse songs, albums, playlists, and quotes.</p>
-        </div>
-      </div>
-      <div id="home-ipod-mount"></div>
-    </section>
-
-    <div class="grid-2" style="margin-bottom:28px;">
-      <section class="card">
-        <div class="section-header" style="margin-bottom:14px;">
-          <div>
-            <h3 style="margin:0;font-size:17px;">Featured Song</h3>
-            <p class="section-subtitle">${p.featured_song_id ? 'Pinned on Persona' : 'Latest from library'}</p>
-          </div>
-          <button type="button" class="btn btn-sm" id="home-change-featured">Customize</button>
-        </div>
-        ${
-          featuredSong
-            ? `
-            <div class="row-item" style="border:none;padding:0;">
-              ${
-                featuredSong.artwork_url
-                  ? `<img src="${escapeHtml(featuredSong.artwork_url)}" alt="" class="row-item-thumb" style="width:72px;height:72px;">`
-                  : `<div class="row-item-thumb art-placeholder" style="width:72px;height:72px;">${iconSvg('disc')}</div>`
-              }
-              <div class="row-item-info">
-                <div class="row-item-title" style="font-size:16px;">${escapeHtml(featuredSong.title)}</div>
-                <div class="row-item-sub">${escapeHtml(featuredSong.artist_name)}</div>
-                <div class="hint" style="margin-top:4px;">${escapeHtml(featuredSong.album_title || 'Single')}</div>
-              </div>
-              ${
-                featuredSong.spotify_url
-                  ? `<a href="${escapeHtml(featuredSong.spotify_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">${iconSvg('external')} Spotify</a>`
-                  : ''
-              }
-            </div>
-            `
-            : `<div class="hint">Add songs to your library to showcase a featured song.</div>`
-        }
-      </section>
-
-      <section class="card">
-        <div class="section-header" style="margin-bottom:14px;">
-          <div>
-            <h3 style="margin:0;font-size:17px;">Favorite Quotes</h3>
-            <p class="section-subtitle">Lines and words archived in this persona</p>
-          </div>
-        </div>
-        ${
-          quotedEntries.length
-            ? `<div class="row-list">
-                ${quotedEntries
-                  .slice(0, 3)
-                  .map(
-                    ({ song, note }) => `
-                  <div class="quote-card" style="padding:12px;">
-                    <p class="quote-text" style="font-size:13px;">"${escapeHtml(note.quote)}"</p>
-                    <div class="quote-meta">${escapeHtml(song.title)} — ${escapeHtml(song.artist_name)}</div>
-                  </div>
-                `
-                  )
-                  .join('')}
-              </div>`
-            : `<div class="hint">Open any song and add a favorite quotation to see it featured here.</div>`
-        }
-      </section>
-    </div>
-
-    <section style="margin-bottom:28px;">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">Featured Playlists</h2>
-          <p class="section-subtitle">Swipe or use arrows to browse playlist artwork.</p>
-        </div>
-        <button type="button" class="btn btn-sm" id="home-goto-playlists">All Playlists</button>
-      </div>
-      <div id="home-coverflow-mount"></div>
-    </section>
-
-    <section>
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">Recently Added Music</h2>
-          <p class="section-subtitle">${state.songs.length} total collected songs</p>
-        </div>
-        <button type="button" class="btn btn-sm" id="home-goto-library">View Full Library</button>
-      </div>
-      ${
-        recentSongs.length
-          ? `<div class="song-grid">${recentSongs.map(renderSongCardHtml).join('')}</div>`
-          : `<div class="empty-state">${iconSvg('music')}<div>No songs collected yet. Add a song manually or import from Spotify.</div></div>`
-      }
-    </section>
-  `;
-
-  const actions = getActions();
-  main.querySelector('#home-copy-share')?.addEventListener('click', async () => {
-    await navigator.clipboard?.writeText(shareUrl);
-    showToast('Shareable persona URL copied.');
-  });
-  main.querySelector('#home-add-song')?.addEventListener('click', () => openAddSongModal(state, actions));
-  main.querySelector('#home-change-featured')?.addEventListener('click', () => setActiveTab('persona'));
-  main.querySelector('#home-goto-playlists')?.addEventListener('click', () => setActiveTab('playlists'));
-  main.querySelector('#home-goto-library')?.addEventListener('click', () => setActiveTab('library'));
-
-  const ipodMount = main.querySelector('#home-ipod-mount');
-  if (ipodMount) {
-    createIpodBrowser(ipodMount, {
-      songs: state.songs,
-      playlists: state.playlists,
-      notesMap: state.notesMap,
-      favoritesSet: state.favoritesSet,
-      editable: true,
-      onOpenNote: (song, mode) => openSongNoteModal(song, state.notesMap.get(song.id), mode, state, actions),
-      onToggleFavorite: actions.toggleFavorite
-    });
-  }
-
-  const cfMount = main.querySelector('#home-coverflow-mount');
-  if (cfMount) {
-    const cfItems = playlistsForHome.map((pl) => ({
-      id: pl.id,
-      title: pl.title,
-      subtitle: `${pl.songs.length} songs${pl.description ? ` · ${pl.description}` : ''}`,
-      artworkUrl: getPlaylistCover(pl)
-    }));
-    mountCoverFlow(cfMount, cfItems, {
-      emptyText: 'Create a playlist in PLAYLISTS to browse it in Cover Flow.',
-      onSelect: (item) => {
-        state.activePlaylistId = item.id;
-        setActiveTab('playlists');
-      }
-    });
-  }
-
-  bindSongCardEvents(main);
+  ensureFeedController().render(main);
 }
 
 // =============================================================================
@@ -592,6 +435,7 @@ function renderPersonaView(main) {
     try {
       const updated = await state.data.updatePersona(p.id, { is_public: e.target.checked });
       Object.assign(p, updated);
+      feedController?.invalidate();
       showToast(updated.is_public ? 'Persona is now public.' : 'Persona is now private.');
       renderPersonaView(main);
     } catch (err) {
@@ -642,6 +486,7 @@ function renderPersonaView(main) {
       });
 
       Object.assign(p, updated);
+      feedController?.invalidate();
       updateTopbarPersona();
       renderPersonaView(main);
       showToast('Persona profile saved.');

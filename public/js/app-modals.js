@@ -655,3 +655,188 @@ export function openAddSongsToPlaylistModal(playlist, state, actions) {
     });
   });
 }
+
+export function openShareLyricModal(state, actions) {
+  if (!state.songs.length) {
+    openModal(
+      'Share a Lyric',
+      `
+        <div class="empty-state">
+          ${iconSvg('quote')}
+          <div>Add a song to your active persona's library before sharing a lyric quote.</div>
+          <button type="button" class="btn btn-primary btn-sm" id="sl-add-first">Add a Song</button>
+        </div>
+      `,
+      (body, close) => {
+        body.querySelector('#sl-add-first')?.addEventListener('click', () => {
+          close();
+          openAddSongModal(state, actions);
+        });
+      }
+    );
+    return;
+  }
+
+  const html = `
+    <form id="share-lyric-form" class="row-list" style="gap:12px;">
+      <div class="field">
+        <label for="sl-song">Song *</label>
+        <select id="sl-song" class="select" required>
+          ${state.songs
+            .map(
+              (s) =>
+                `<option value="${s.id}">${escapeHtml(s.title)} — ${escapeHtml(s.artist_name)}</option>`
+            )
+            .join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label for="sl-quote">Lyric / Quotation *</label>
+        <textarea id="sl-quote" class="textarea" required placeholder="Type or paste the line you want to share..." style="min-height:110px;"></textarea>
+      </div>
+      <div class="field">
+        <label for="sl-caption">Personal Caption (optional)</label>
+        <input id="sl-caption" class="input" placeholder="Why this line resonates...">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Share to Feed</button>
+    </form>
+  `;
+
+  openModal('Share a Lyric', html, (body, close) => {
+    const songSelect = body.querySelector('#sl-song');
+    const quoteInput = body.querySelector('#sl-quote');
+    const captionInput = body.querySelector('#sl-caption');
+
+    function prefillFromSelected() {
+      const existing = state.notesMap.get(songSelect.value) || {};
+      if (existing.quote && !quoteInput.value) quoteInput.value = existing.quote;
+      if (existing.caption && !captionInput.value) captionInput.value = existing.caption;
+    }
+
+    songSelect.addEventListener('change', () => {
+      const existing = state.notesMap.get(songSelect.value) || {};
+      quoteInput.value = existing.quote || '';
+      captionInput.value = existing.caption || '';
+    });
+    prefillFromSelected();
+
+    body.querySelector('#share-lyric-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const quote = quoteInput.value.trim();
+      if (!quote) {
+        showToast('Please enter a lyric or quotation.', true);
+        return;
+      }
+      const btn = e.target.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = 'Sharing...';
+
+      try {
+        const songId = songSelect.value;
+        const existing = state.notesMap.get(songId) || {};
+        await actions.saveSongNote(songId, {
+          caption: captionInput.value.trim(),
+          quote,
+          lyrics_text: existing.lyrics_text || '',
+          lyrics_source: existing.lyrics_source || ''
+        });
+        close();
+      } catch (err) {
+        showToast(err.message || 'Could not share lyric.', true);
+        btn.disabled = false;
+        btn.textContent = 'Share to Feed';
+      }
+    });
+  });
+}
+
+export function openFeedPreviewModal(post) {
+  const isPlaylist = post.targetType === 'playlist' || post.targetType === 'playlist_update';
+  if (isPlaylist && post.playlist) {
+    const pl = post.playlist;
+    const songs = pl.songs || (post.song ? [post.song] : []);
+    const html = `
+      <div class="row-list" style="gap:14px;">
+        <div class="row-item">
+          ${
+            pl.coverUrl || pl.cover_url
+              ? `<img src="${escapeHtml(pl.coverUrl || pl.cover_url)}" alt="" class="row-item-thumb" style="width:64px;height:64px;">`
+              : `<div class="row-item-thumb art-placeholder" style="width:64px;height:64px;">${iconSvg('list')}</div>`
+          }
+          <div class="row-item-info">
+            <div class="row-item-title" style="font-size:17px;">${escapeHtml(pl.title)}</div>
+            <div class="row-item-sub">Curated by ${escapeHtml(post.persona.display_name)} (@${escapeHtml(post.persona.username)})</div>
+            ${pl.description ? `<div class="hint" style="margin-top:4px;">${escapeHtml(pl.description)}</div>` : ''}
+          </div>
+        </div>
+        <div class="row-list" style="max-height:300px;overflow-y:auto;">
+          ${
+            songs.length
+              ? songs
+                  .map(
+                    (s, idx) => `
+                  <div class="row-item">
+                    <span class="hint" style="width:20px;text-align:center;">${idx + 1}</span>
+                    ${
+                      s.artwork_url
+                        ? `<img src="${escapeHtml(s.artwork_url)}" alt="" class="row-item-thumb">`
+                        : `<div class="row-item-thumb art-placeholder">${iconSvg('disc')}</div>`
+                    }
+                    <div class="row-item-info">
+                      <div class="row-item-title">${escapeHtml(s.title)}</div>
+                      <div class="row-item-sub">${escapeHtml(s.artist_name)}</div>
+                    </div>
+                  </div>
+                `
+                  )
+                  .join('')
+              : '<div class="hint">No tracks listed yet.</div>'
+          }
+        </div>
+        ${
+          post.persona.is_public
+            ? `<a href="/u/${encodeURIComponent(post.persona.username)}" class="btn btn-primary" style="width:100%;">${iconSvg('external')} View Persona Archive</a>`
+            : ''
+        }
+      </div>
+    `;
+    openModal(pl.title, html);
+    return;
+  }
+
+  const s = post.song;
+  if (!s) return;
+  const note = post.note || {};
+  const html = `
+    <div class="row-list" style="gap:14px;">
+      <div class="row-item">
+        ${
+          s.artwork_url
+            ? `<img src="${escapeHtml(s.artwork_url)}" alt="" class="row-item-thumb" style="width:76px;height:76px;">`
+            : `<div class="row-item-thumb art-placeholder" style="width:76px;height:76px;">${iconSvg('disc')}</div>`
+        }
+        <div class="row-item-info">
+          <div class="row-item-title" style="font-size:17px;">${escapeHtml(s.title)}</div>
+          <div class="row-item-sub">${escapeHtml(s.artist_name)}</div>
+          <div class="hint">${escapeHtml(s.album_title || 'Single')}${s.release_year ? ` · ${escapeHtml(s.release_year)}` : ''}</div>
+        </div>
+      </div>
+      ${note.quote ? `<div class="quote-card"><p class="quote-text">"${escapeHtml(note.quote)}"</p></div>` : ''}
+      ${note.caption ? `<div class="card card-tight" style="background:var(--bg-subtle);font-size:13px;">${escapeHtml(note.caption)}</div>` : ''}
+      ${note.lyrics_text ? `<div class="lyrics-box">${escapeHtml(note.lyrics_text)}</div>` : ''}
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        ${
+          s.spotify_url
+            ? `<a href="${escapeHtml(s.spotify_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">${iconSvg('external')} Open in Spotify</a>`
+            : ''
+        }
+        ${
+          post.persona.is_public
+            ? `<a href="/u/${encodeURIComponent(post.persona.username)}" class="btn btn-sm btn-primary">${iconSvg('user')} View @${escapeHtml(post.persona.username)}</a>`
+            : ''
+        }
+      </div>
+    </div>
+  `;
+  openModal(s.title, html);
+}
